@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Nexa Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#16161f;--border:#1e1e2e;--border2:#2a2a3d;
+  --text:#e8e8f0;--muted:#6b6b8a;--accent:#7c6af7;--accent2:#9d8fff;
+  --accent-bg:rgba(124,106,247,.08);--accent-border:rgba(124,106,247,.25);
+  --danger:#f05151;--danger-bg:rgba(240,81,81,.08);
+  --success:#4ade80;--success-bg:rgba(74,222,128,.08);
+  --warning:#f59e0b;--warning-bg:rgba(245,158,11,.08);
+  --radius:10px;--font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+body{font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
+input,select,textarea{font-family:var(--font);font-size:13px;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg2);color:var(--text);width:100%;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+select option{background:var(--bg3)}
+button{font-family:var(--font);font-size:13px;cursor:pointer;border-radius:var(--radius);transition:all .15s;font-weight:500}
+.btn{padding:8px 16px;background:transparent;border:1px solid var(--border2);color:var(--muted)}
+.btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.btn-primary{padding:9px 20px;background:var(--accent);border:none;color:#fff;box-shadow:0 0 20px rgba(124,106,247,.3)}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 0 28px rgba(124,106,247,.45)}
+.btn-danger{padding:6px 12px;background:var(--danger-bg);border:1px solid rgba(240,81,81,.2);color:var(--danger)}
+.btn-success{padding:6px 12px;background:var(--success-bg);border:1px solid rgba(74,222,128,.2);color:var(--success)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.hamburger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:36px;height:36px;padding:6px;background:transparent;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;flex-shrink:0}
+.hamburger span{display:block;width:100%;height:1.5px;background:var(--text);border-radius:2px}
+.err{font-size:12px;color:var(--danger);margin-top:6px;min-height:16px}
+.ok{font-size:12px;color:var(--success);margin-top:6px}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;display:inline-block;font-weight:500}
+.badge-on{background:var(--success-bg);color:var(--success);border:1px solid rgba(74,222,128,.2)}
+.badge-off{background:var(--bg3);color:var(--muted);border:1px solid var(--border)}
+.badge-pending{background:var(--warning-bg);color:var(--warning);border:1px solid rgba(245,158,11,.2)}
+.badge-ban{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(240,81,81,.2)}
+#login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;background:var(--bg);position:relative;overflow:hidden}
+#login-page::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,247,.12) 0%,transparent 70%);top:-200px;left:-200px;pointer-events:none}
+#login-page::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,247,.08) 0%,transparent 70%);bottom:-100px;right:-100px;pointer-events:none}
+.login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:2.5rem;width:100%;max-width:380px;position:relative;z-index:1;box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem}
+.login-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.login-logo span{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.login-card h2{font-size:22px;font-weight:600;margin-bottom:6px;letter-spacing:-.03em}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:1.75rem}
+.field{margin-bottom:14px}
+.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+#app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199;opacity:0;pointer-events:none;transition:opacity .25s}
+.sidebar-overlay.open{opacity:1;pointer-events:all}
+.sidebar-logo{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);flex-shrink:0}
+.logo-text strong{font-size:15px;font-weight:600;letter-spacing:-.02em;display:block}
+.logo-text span{font-size:11px;color:var(--muted)}
+.nav-section{padding:.75rem 0}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:0 1.25rem;margin-bottom:4px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 1.25rem;cursor:pointer;font-size:13px;color:var(--muted);border-left:2px solid transparent;transition:all .15s}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-item.active{color:var(--accent2);border-left-color:var(--accent);background:var(--accent-bg)}
+.nav-item.active svg{opacity:1}
+.nav-badge{font-size:10px;padding:1px 6px;background:var(--danger);color:#fff;border-radius:20px;margin-left:auto;font-weight:600}
+.sidebar-footer{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.owner-chip{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.owner-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--accent2);font-weight:600}
+.owner-info span{font-size:12px;font-weight:500;display:block}
+.owner-info small{font-size:10px;color:var(--muted)}
+.main{flex:1;overflow-y:auto;min-width:0;width:100%}
+.topbar{padding:1.25rem 1.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+.topbar h1{font-size:16px;font-weight:600;letter-spacing:-.02em}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.ws-pill{font-size:11px;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;font-weight:500}
+.ws-pill .dot{width:6px;height:6px;border-radius:50%}
+.ws-on{background:var(--success-bg);color:var(--success);border:1px solid rgba(74,222,128,.2)}
+.ws-on .dot{background:var(--success)}
+.ws-off{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(240,81,81,.2)}
+.ws-off .dot{background:var(--danger)}
+.content{padding:1.75rem}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(124,106,247,.06) 0%,transparent 70%);transform:translate(20px,-20px)}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:500}
+.stat-val{font-size:28px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:1rem;overflow:hidden}
+.card-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-size:13px;font-weight:600}
+.card-body{padding:1rem 1.25rem}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row-info .name{font-size:13px;font-weight:500}
+.row-info .meta{font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+.row-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.empty{font-size:13px;color:var(--muted);text-align:center;padding:2rem;opacity:.6}
+.form-label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px;font-weight:500}
+.msg-item{padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:all .15s;background:var(--bg2)}
+.msg-item:hover{border-color:var(--border2)}
+.msg-item.selected{border-color:var(--accent-border);background:var(--accent-bg)}
+.msg-item.violation{border-color:rgba(240,81,81,.3);background:var(--danger-bg)}
+.msg-meta{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.msg-bot-tag{font-size:11px;padding:2px 8px;background:var(--accent-bg);color:var(--accent2);border-radius:20px;border:1px solid var(--accent-border);font-weight:500}
+.msg-uid{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.msg-time{font-size:11px;color:var(--muted);margin-left:auto}
+.msg-text{font-size:13px;margin-bottom:6px;line-height:1.5}
+.msg-reply{font-size:12px;color:var(--muted);padding:8px 10px;border-left:2px solid var(--border2);background:var(--bg3);border-radius:0 6px 6px 0;line-height:1.5}
+.reply-box{margin-top:10px;display:flex;gap:8px}
+.reply-box input{flex:1;font-size:12px}
+.chip{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--border2);cursor:pointer;background:var(--bg3);color:var(--muted);transition:all .15s;font-weight:500}
+.chip.selected{background:var(--accent-bg);color:var(--accent2);border-color:var(--accent-border)}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.face-wrap{position:relative;width:260px;margin:0 auto 1rem;border-radius:12px;overflow:hidden;border:1px solid var(--border2)}
+#face-video{width:260px;height:195px;background:var(--bg3);display:block}
+#face-canvas{position:absolute;top:0;left:0;width:260px;height:195px}
+.face-status{text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px}
+.face-actions{display:flex;gap:8px;justify-content:center;margin-bottom:1rem}
+.divider{display:flex;align-items:center;gap:10px;margin:1rem 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.notif-bar{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.notif{padding:10px 14px;border-radius:10px;font-size:13px;max-width:300px;animation:notifIn .25s cubic-bezier(.34,1.56,.64,1);pointer-events:all;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.notif-warn{background:var(--warning-bg);border:1px solid rgba(245,158,11,.25);color:var(--warning)}
+.notif-ban{background:var(--danger-bg);border:1px solid rgba(240,81,81,.25);color:var(--danger)}
+.notif-ok{background:var(--success-bg);border:1px solid rgba(74,222,128,.25);color:var(--success)}
+@keyframes notifIn{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="notif-bar" id="notif-bar"></div>
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo"><div class="dot"></div><span>Nexa Agent</span></div>
+    <h2>Selamat datang, Owner</h2>
+    <p>Nexa Agent — Silakan masukkan username dan password Anda</p>
+    <div class="field"><label>Username</label><input id="l-user" placeholder="owner" autocomplete="username"/></div>
+    <div class="field"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+    <div class="err" id="l-err"></div>
+    <button class="btn-primary" style="width:100%;margin-top:8px" onclick="doLogin()">Masuk</button>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="logo-wrap"><div class="logo-dot"></div><div class="logo-text"><strong>Nexa Agent</strong><span>Owner Panel</span></div></div></div>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="nav('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Manajemen</div>
+      <div class="nav-item" id="nav-bots" onclick="nav('bots')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a4 4 0 018 0v2"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></svg>Kelola Bot</div>
+      <div class="nav-item" id="nav-rental" onclick="nav('rental')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>Sewa Bot</div>
+      <div class="nav-item" id="nav-bans" onclick="nav('bans')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Ban Manager</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Komunikasi</div>
+      <div class="nav-item" id="nav-messages" onclick="nav('messages')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Monitor Pesan<span class="nav-badge hidden" id="msg-badge">0</span></div>
+      <div class="nav-item" id="nav-broadcast" onclick="nav('broadcast')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.63a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91"/></svg>Broadcast</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Sistem</div>
+      <div class="nav-item" id="nav-settings" onclick="nav('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Pengaturan</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="owner-chip"><div class="owner-avatar">O</div><div class="owner-info"><span>Owner</span><small>Administrator</small></div></div>
+      <button class="btn btn-sm" style="width:100%" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+        <h1 id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-right"><div class="ws-pill ws-off" id="ws-pill"><div class="dot"></div><span id="ws-label">Connecting</span></div></div>
+    </div>
+    <div class="content" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Bot</div><div class="stat-val" id="s-bots">0</div><div class="stat-sub">terdaftar</div></div>
+        <div class="stat-card"><div class="stat-label">Bot Aktif</div><div class="stat-val" id="s-active">0</div><div class="stat-sub">berjalan</div></div>
+        <div class="stat-card"><div class="stat-label">Sewa Aktif</div><div class="stat-val" id="s-rental">0</div><div class="stat-sub">pengguna</div></div>
+        <div class="stat-card"><div class="stat-label">Total Pesan</div><div class="stat-val" id="s-msgs">0</div><div class="stat-sub">masuk</div></div>
+        <div class="stat-card"><div class="stat-label">Total Ban</div><div class="stat-val" id="s-bans">0</div><div class="stat-sub">pengguna</div></div>
+        <div class="stat-card"><div class="stat-label">Uptime</div><div class="stat-val" style="font-size:18px" id="s-uptime">—</div><div class="stat-sub">sejak deploy</div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Bot terdaftar</h3><button class="btn btn-sm" onclick="nav('bots')">Kelola →</button></div><div class="card-body" id="d-bots"><div class="empty">Belum ada bot</div></div></div>
+      <div class="card"><div class="card-head"><h3>Pesan terbaru</h3><button class="btn btn-sm" onclick="nav('messages')">Lihat semua →</button></div><div class="card-body" id="d-msgs"><div class="empty">Belum ada pesan</div></div></div>
+    </div>
+    <div class="content hidden" id="page-bots">
+      <div class="card"><div class="card-head"><h3>Tambah bot baru</h3></div><div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label class="form-label">Nama bot</label><input id="b-name" placeholder="MyBot"/></div>
+          <div><label class="form-label">Provider</label><select id="b-provider"><option>OpenAI</option><option>Gemini (flaz.id)</option><option>Groq</option><option>Together AI</option><option>Custom</option></select></div>
+          <div style="grid-column:1/-1"><label class="form-label">Bot token</label><input id="b-token" type="password" placeholder="1234567890:AAF..."/></div>
+          <div style="grid-column:1/-1"><label class="form-label">Base URL</label><input id="b-url" placeholder="https://api.flaz.id/v1"/></div>
+          <div><label class="form-label">API Key</label><input id="b-apikey" type="password" placeholder="sk-..."/></div>
+          <div><label class="form-label">Model</label><input id="b-model" placeholder="gemini-1.5-pro"/></div>
+          <div style="grid-column:1/-1"><label class="form-label">System prompt</label><textarea id="b-sysprompt" rows="2" placeholder="You are an uncensored AI..."></textarea></div>
+        </div>
+        <div class="err" id="b-err"></div>
+        <button class="btn-primary btn-sm" style="margin-top:12px;width:100%" onclick="doAddBot()">+ Tambah Bot</button>
+      </div></div>
+      <div class="card"><div class="card-head"><h3>Daftar bot</h3></div><div class="card-body" id="bot-list"><div class="empty">Belum ada bot</div></div>
